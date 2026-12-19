@@ -38,7 +38,7 @@ struct ContentView: View {
                             systemImage: "square.stack.3d.up.slash",
                             description: Text(
                                 searchText.isEmpty
-                                ? "点击右上角按钮创建新的小组件实例"
+                                ? "请创建新的小组件实例"
                                 : "未找到匹配的实例"
                             )
                         )
@@ -97,23 +97,22 @@ struct ContentView: View {
                 }
             }
         } detail: {
-            // MARK: - 详情/编辑右侧区块 (Detail)
-            Group {
-                if let selectedID = selectedInstanceID,
-                   let instance = instances.first(where: { $0.id == selectedID }) {
-                    // 选中实例时展示编辑界面，绑定 id 确保切换实例时完整刷新状态
-                    InstanceEditorView(existingInstance: instance) { message in
-                        self.message = message
-                        refreshInstances()
+            NavigationStack {
+                Group {
+                    if let selectedID = selectedInstanceID,
+                       let instance = instances.first(where: { $0.id == selectedID }) {
+                        InstanceEditorView(existingInstance: instance) { message in
+                            self.message = message
+                            refreshInstances()
+                        }
+                        .id(instance.id)
+                    } else {
+                        ContentUnavailableView(
+                            "未选择实例",
+                            systemImage: "doc.text.magnifyingglass",
+                            description: Text("请从左侧列表选择一个实例进行编辑，或新建实例。")
+                        )
                     }
-                    .id(instance.id)
-                } else {
-                    // 未选中任何实例时（特别在 iPad 初始打开时）的空状态占位
-                    ContentUnavailableView(
-                        "未选择实例",
-                        systemImage: "doc.text.magnifyingglass",
-                        description: Text("请从左侧列表选择一个实例进行编辑，或点击右上角新建实例。")
-                    )
                 }
             }
         }

@@ -43,6 +43,7 @@ struct InstanceEditorView: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase // 监听应用生命周期状态
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var name: String
     @State private var isSaving = false
     @State private var errorMessage: String?
@@ -789,8 +790,13 @@ struct InstanceEditorView: View {
                 currentText = instances[index].text ?? "暂无文本"
                 WidgetCenter.shared.reloadTimelines(ofKind: "ShowWidget")
                 WidgetCenter.shared.reloadAllTimelines()
-                onSaved("已保存修改")
-                dismiss()
+                onSaved("")
+
+                // iPhone 等紧凑布局：保存后返回上一页
+                // iPad 等常规宽屏布局：保留当前详情页，允许连续编辑
+                if horizontalSizeClass == .compact {
+                    dismiss()
+                }
             } else {
                 errorMessage = "更新失败：未找到该实例"
             }
@@ -815,7 +821,13 @@ struct InstanceEditorView: View {
             currentText = "暂无文本"
             WidgetCenter.shared.reloadTimelines(ofKind: "ShowWidget")
             WidgetCenter.shared.reloadAllTimelines()
-            onSaved("创建成功")
+            onSaved("")
+
+            // iPhone 等紧凑布局：保存后返回上一页
+            // iPad 等常规宽屏布局：保留当前详情页，允许连续编辑
+            if horizontalSizeClass == .compact {
+                dismiss()
+            }
             dismiss()
         }
         
